@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian — The operational layer for modern hospitals</title>
+<meta name="description" content="One platform for hospital appointments, doctor availability, digital tokens, payments, cancellations and refunds.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<style>
+:root{
+  --cream: #FBF6EA;
+  --cream-deep: #F2EAD5;
+  --paper-line: rgba(31,75,63,0.14);
+  --forest: #1F4B3F;
+  --forest-deep: #14332A;
+  --amber: #D98E2B;
+  --amber-soft: #F0C888;
+  --ink: #1B2A22;
+  --ink-muted: #5B6C60;
+  --ink-faint: #93A092;
+  --on-dark: #F4EFE1;
+  --on-dark-muted: #A9BDB0;
+  --mono: 'IBM Plex Mono', monospace;
+  --display: 'Fraunces', serif;
+  --body: 'Inter', sans-serif;
+  --ease: cubic-bezier(.16,.84,.44,1);
+  --max: 1240px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:var(--body);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+img,svg{display:block;max-width:100%;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+::selection{background:var(--amber); color:#241505;}
+
+.wrap{max-width:var(--max); margin:0 auto; padding:0 40px;}
+@media (max-width:720px){ .wrap{padding:0 22px;} }
+
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11.5px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--forest);
+  display:flex; align-items:center; gap:10px;
+  font-weight:500;
+}
+.eyebrow::before{ content:''; width:18px; height:1px; background:var(--amber); display:inline-block; }
+.on-dark .eyebrow{ color:var(--amber-soft); }
+.on-dark .eyebrow::before{ background:var(--amber-soft); }
+
+h1,h2,h3{ font-family:var(--display); font-weight:600; letter-spacing:-0.01em; line-height:1.06; color:var(--ink); }
+.on-dark h1, .on-dark h2, .on-dark h3{ color:var(--on-dark); }
+p{ color:var(--ink-muted); line-height:1.65; font-size:16px; }
+.on-dark p{ color:var(--on-dark-muted); }
+
+.btn{
+  display:inline-flex; align-items:center; gap:10px;
+  padding:16px 28px;
+  border-radius:4px;
+  font-weight:600;
+  font-size:14.5px;
+  transition:transform .35s var(--ease), box-shadow .35s var(--ease), background .35s var(--ease);
+  white-space:nowrap;
+}
+.btn-primary{ background:var(--forest); color:var(--cream); }
+.btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px -10px rgba(31,75,63,0.45); }
+.btn-amber{ background:var(--amber); color:#241505; }
+.btn-amber:hover{ transform:translateY(-2px); box-shadow:0 14px 30px -10px rgba(217,142,43,0.5); }
+.btn-ghost{ border:1px solid var(--paper-line); color:var(--ink); }
+.btn-ghost:hover{ border-color:var(--forest); }
+.on-dark .btn-ghost{ border-color:rgba(244,239,225,0.25); color:var(--on-dark); }
+.on-dark .btn-ghost:hover{ border-color:var(--amber-soft); }
+.btn-arrow{ transition:transform .35s var(--ease); }
+.btn:hover .btn-arrow{ transform:translateX(4px); }
+
+/* ===== NAV ===== */
+header{
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  padding:26px 0;
+  transition:padding .4s var(--ease), background .4s var(--ease), border-color .4s var(--ease);
+  border-bottom:1px solid transparent;
+}
+header.scrolled{
+  padding:16px 0;
+  background:rgba(251,246,234,0.82);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--paper-line);
+}
+.nav-inner{ display:flex; align-items:center; justify-content:space-between; }
+.brand{ display:flex; align-items:center; gap:9px; font-family:var(--display); font-weight:700; font-size:20px; letter-spacing:-0.01em; }
+.brand-mark{ width:24px; height:24px; }
+.nav-links{ display:flex; gap:36px; font-size:14px; color:var(--ink-muted); }
+.nav-links a{ transition:color .25s; }
+.nav-links a:hover{ color:var(--forest); }
+.nav-actions{ display:flex; align-items:center; gap:20px; }
+.nav-login{ font-size:14px; color:var(--ink-muted); transition:color .25s; }
+.nav-login:hover{ color:var(--forest); }
+.nav-actions .btn{ padding:12px 22px; font-size:13.5px; }
+.hamburger{ display:none; flex-direction:column; gap:5px; width:22px; }
+.hamburger span{ height:1.5px; background:var(--ink); width:100%; transition:transform .3s var(--ease), opacity .3s; }
+.mobile-menu{
+  position:fixed; inset:0; background:var(--cream); z-index:99;
+  display:flex; flex-direction:column; justify-content:center; gap:26px;
+  padding:32px; transform:translateY(-100%); transition:transform .5s var(--ease); opacity:0;
+}
+.mobile-menu.open{ transform:translateY(0); opacity:1; }
+.mobile-menu a{ font-family:var(--display); font-size:28px; font-weight:600; }
+.mobile-menu .btn{ margin-top:12px; align-self:flex-start; }
+
+@media (max-width:900px){
+  .nav-links{ display:none; }
+  .nav-login{ display:none; }
+  .hamburger{ display:flex; }
+  .nav-actions .btn-ghost{ display:none; }
+}
+
+/* ===== HERO — asymmetric split ===== */
+.hero{
+  position:relative;
+  padding:168px 0 0;
+  overflow:hidden;
+}
+.hero-shell{
+  display:grid; grid-template-columns:1.05fr 0.95fr; gap:8px; align-items:end;
+}
+@media (max-width:980px){ .hero-shell{ grid-template-columns:1fr; } }
+.hero-copy{ padding-bottom:90px; }
+.hero-copy h1{ font-size:clamp(38px,5.4vw,68px); margin:22px 0 24px; max-width:560px; }
+.hero-copy h1 em{ font-style:italic; color:var(--forest); }
+.hero-sub{ max-width:440px; font-size:17.5px; margin-bottom:36px; }
+.hero-ctas{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.hero-meta{ display:flex; gap:34px; margin-top:56px; padding-top:26px; border-top:1px solid var(--paper-line); max-width:480px; }
+.hero-meta div .n{ font-family:var(--display); font-size:26px; font-weight:600; color:var(--forest); }
+.hero-meta div .l{ font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-faint); margin-top:4px; }
+
+@media (max-width:600px){
+  .hero{ padding-top:130px; }
+  .hero-copy{ padding-bottom:50px; }
+  .hero-ctas{ flex-direction:column; width:100%; }
+  .hero-ctas .btn{ width:100%; justify-content:center; }
+  .hero-meta{ flex-wrap:wrap; gap:24px; }
+}
+
+/* Hero visual: offset stacked cards, forest panel */
+.hero-visual{ position:relative; padding-bottom:0; }
+.hero-panel{
+  background:var(--forest);
+  border-radius:6px 6px 0 0;
+  padding:30px;
+  position:relative;
+  box-shadow:0 40px 90px -30px rgba(20,51,42,0.55);
+  transform:translateY(0);
+}
+.hero-panel .demo-tag{ color:var(--on-dark-muted); border-color:rgba(244,239,225,0.2); }
+.dash-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid rgba(244,239,225,0.14); }
+.dash-title{ font-family:var(--mono); font-size:11px; letter-spacing:0.1em; color:var(--on-dark-muted); text-transform:uppercase; }
+.dash-dots{ display:flex; gap:6px; }
+.dash-dots span{ width:7px; height:7px; border-radius:50%; background:rgba(244,239,225,0.18); }
+.dash-dots span:first-child{ background:var(--amber-soft); }
+.dash-grid{ display:grid; grid-template-columns:1.2fr 1fr; gap:16px; }
+.dash-card{ background:rgba(244,239,225,0.05); border:1px solid rgba(244,239,225,0.12); border-radius:6px; padding:18px; }
+.dash-card .k{ font-size:10.5px; color:var(--on-dark-muted); font-family:var(--mono); text-transform:uppercase; letter-spacing:0.07em; margin-bottom:8px; }
+.dash-card .v{ font-family:var(--display); font-size:28px; font-weight:600; color:var(--on-dark); }
+.dash-row{ display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid rgba(244,239,225,0.1); font-size:13px; }
+.dash-row:last-child{ border-bottom:none; }
+.dash-row .doc{ display:flex; align-items:center; gap:8px; color:var(--on-dark); }
+.dash-row .avatar{ width:20px; height:20px; border-radius:50%; background:var(--amber); }
+.dash-row .status{ color:var(--amber-soft); font-family:var(--mono); font-size:11px; }
+.dash-row .status.pending{ color:var(--on-dark-muted); }
+.dash-mini{ margin-top:12px; }
+@media (max-width:720px){ .dash-grid{ grid-template-columns:1fr; } }
+
+.hero-strip{
+  background:var(--cream-deep);
+  border:1px solid var(--paper-line); border-top:none;
+  border-radius:0 0 6px 6px;
+  padding:16px 30px;
+  display:flex; justify-content:space-between; align-items:center;
+  font-family:var(--mono); font-size:11.5px; color:var(--ink-muted);
+}
+.hero-strip .amber-dot{ width:6px; height:6px; border-radius:50%; background:var(--amber); display:inline-block; margin-right:8px; }
+
+.demo-tag{ font-family:var(--mono); font-size:9px; letter-spacing:0.08em; color:var(--ink-faint); text-transform:uppercase; border:1px solid var(--paper-line); padding:4px 8px; border-radius:4px; display:inline-block; }
+
+/* ===== SECTION generic ===== */
+section{ position:relative; padding:130px 0; }
+@media (max-width:720px){ section{ padding:80px 0; } }
+.on-dark{ background:var(--forest-deep); }
+.section-head{ max-width:600px; margin-bottom:60px; }
+.section-head h2{ font-size:clamp(28px,3.8vw,44px); margin-top:16px; }
+.section-head p{ margin-top:16px; font-size:16.5px; }
+.section-head.center{ margin-left:auto; margin-right:auto; text-align:center; }
+.section-head.center .eyebrow{ justify-content:center; }
+.section-head.split{ display:flex; justify-content:space-between; align-items:flex-end; max-width:none; gap:40px; flex-wrap:wrap; }
+.section-head.split .right{ max-width:340px; }
+
+/* ===== PROBLEM — offset numbered grid ===== */
+.problem-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--paper-line); border:1px solid var(--paper-line); }
+@media (max-width:800px){ .problem-grid{ grid-template-columns:1fr; } }
+.problem-cell{ background:var(--cream); padding:38px; }
+.problem-cell .problem-num{ font-family:var(--mono); font-size:12px; color:var(--amber); margin-bottom:16px; }
+.problem-cell h3{ font-size:20px; margin-bottom:10px; font-weight:600; }
+.problem-cell p{ max-width:400px; }
+
+/* ===== TRANSITION ===== */
+.transition{ text-align:center; padding:170px 0; }
+.transition h2{ font-size:clamp(30px,5vw,58px); }
+.transition h2 em{ color:var(--amber-soft); font-style:italic; }
+
+/* ===== PLATFORM MODULES ===== */
+.modules-shell{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:0; border:1px solid var(--paper-line); }
+@media (max-width:900px){ .modules-shell{ grid-template-columns:1fr; } }
+.module-list{ display:flex; flex-direction:column; border-right:1px solid var(--paper-line); }
+@media (max-width:900px){ .module-list{ border-right:none; border-bottom:1px solid var(--paper-line); } }
+.module-item{
+  padding:20px 26px; cursor:pointer;
+  border-top:1px solid var(--paper-line);
+  transition:background .3s;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.module-item:first-child{ border-top:none; }
+.module-item:hover, .module-item.active{ background:var(--cream-deep); }
+.module-item.active .name{ color:var(--forest); }
+.module-item .name{ font-family:var(--display); font-weight:600; font-size:17px; }
+.module-item .num{ font-family:var(--mono); font-size:12px; color:var(--ink-faint); }
+.module-visual{ padding:44px; display:flex; align-items:center; justify-content:center; background:var(--cream-deep); min-height:340px; }
+.module-visual-inner{ font-family:var(--mono); font-size:13px; color:var(--ink-muted); }
+.module-visual-inner .big{ font-family:var(--display); font-size:46px; color:var(--forest); font-weight:600; margin-bottom:14px; }
+
+/* ===== TWO COL FEATURE ===== */
+.feature{ display:grid; grid-template-columns:0.85fr 1.15fr; gap:64px; align-items:center; }
+.feature.reverse{ grid-template-columns:1.15fr 0.85fr; }
+.feature.reverse .feature-copy{ order:2; }
+@media (max-width:900px){ .feature, .feature.reverse{ grid-template-columns:1fr; } .feature.reverse .feature-copy{ order:0; } }
+.feature-copy h2{ font-size:clamp(26px,3.4vw,38px); margin-bottom:16px; }
+.feature-copy p{ margin-bottom:22px; font-size:15.5px; }
+.feature-list{ list-style:none; display:flex; flex-direction:column; gap:12px; }
+.feature-list li{ display:flex; gap:12px; align-items:flex-start; font-size:14.5px; color:var(--ink-muted); }
+.feature-list li::before{ content:''; width:5px; height:5px; margin-top:8px; background:var(--amber); flex-shrink:0; }
+
+.slots-card, .doctor-card{ border:1px solid var(--paper-line); background:var(--cream-deep); padding:26px; }
+.slot-row{ display:flex; justify-content:space-between; align-items:center; padding:13px 4px; border-bottom:1px solid var(--paper-line); font-family:var(--mono); font-size:13px; }
+.slot-row:last-child{ border-bottom:none; }
+.slot-tag{ font-size:11px; padding:4px 10px; border-radius:2px; letter-spacing:0.04em; }
+.slot-tag.avail{ background:rgba(31,75,63,0.1); color:var(--forest); }
+.slot-tag.booked{ background:rgba(217,142,43,0.14); color:var(--amber); }
+
+.doctor-head{ display:flex; gap:14px; align-items:center; margin-bottom:22px; }
+.doctor-avatar{ width:48px; height:48px; border-radius:50%; background:var(--forest); }
+.doctor-head .name{ font-family:var(--display); font-weight:600; font-size:18px; }
+.doctor-head .spec{ font-size:13px; color:var(--ink-faint); }
+.doctor-stats{ display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--paper-line); border:1px solid var(--paper-line); }
+.doctor-stats div{ background:var(--cream-deep); padding:14px; }
+.doctor-stats .k{ font-size:11px; color:var(--ink-faint); font-family:var(--mono); text-transform:uppercase; margin-bottom:4px; }
+.doctor-stats .v{ font-family:var(--display); font-weight:600; font-size:19px; }
+
+.flow-step{ display:flex; align-items:center; gap:16px; padding:16px 0; }
+.flow-dot{ width:36px; height:36px; border-radius:50%; border:1px solid var(--paper-line); display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:12px; flex-shrink:0; background:var(--cream-deep); }
+.flow-step.active .flow-dot{ border-color:var(--forest); color:var(--forest); background:rgba(31,75,63,0.08); }
+.flow-line{ width:1px; height:22px; background:var(--paper-line); margin-left:18px; }
+.flow-step .label{ font-family:var(--display); font-weight:600; font-size:15px; }
+
+/* Token card — signature, warm-clinical version */
+.token-stage{ display:flex; justify-content:center; }
+.token-card{ width:340px; background:var(--forest); border-radius:8px; padding:30px; position:relative; overflow:hidden; box-shadow:0 30px 70px -25px rgba(20,51,42,0.5); }
+.token-card::after{ content:''; position:absolute; top:-40%; right:-30%; width:220px; height:220px; background:radial-gradient(circle, rgba(217,142,43,0.22), transparent 70%); }
+.token-eyebrow{ font-family:var(--mono); font-size:10px; letter-spacing:0.14em; color:var(--on-dark-muted); text-transform:uppercase; margin-bottom:14px; }
+.token-id{ font-family:var(--mono); font-size:24px; font-weight:500; color:var(--on-dark); margin-bottom:18px; }
+.token-verified{ display:inline-flex; align-items:center; gap:8px; background:rgba(217,142,43,0.16); color:var(--amber-soft); font-family:var(--mono); font-size:11px; padding:6px 12px; border-radius:100px; margin-bottom:22px; }
+.token-verified .pulse{ width:6px; height:6px; border-radius:50%; background:var(--amber); animation:pulse 2s infinite; }
+@keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(217,142,43,0.5);} 70%{box-shadow:0 0 0 8px rgba(217,142,43,0);} 100%{box-shadow:0 0 0 0 rgba(217,142,43,0);} }
+.token-detail{ display:flex; justify-content:space-between; padding:10px 0; border-top:1px solid rgba(244,239,225,0.1); font-size:13px; }
+.token-detail .k{ color:var(--on-dark-muted); }
+.token-detail .v{ color:var(--on-dark); font-family:var(--mono); }
+.token-barcode{ display:flex; gap:3px; margin-top:20px; height:32px; align-items:flex-end; }
+.token-barcode span{ background:rgba(244,239,225,0.3); width:3px; }
+
+.refund-flow{ display:flex; align-items:stretch; overflow-x:auto; }
+.refund-step{ flex:1; min-width:150px; padding:26px 20px; border:1px solid var(--paper-line); margin-left:-1px; background:var(--cream-deep); }
+.refund-step .n{ font-family:var(--mono); font-size:11px; color:var(--amber); margin-bottom:10px; }
+.refund-step .t{ font-family:var(--display); font-weight:600; font-size:14.5px; }
+
+.dash-showcase{ border:1px solid var(--paper-line); padding:44px; background:var(--cream-deep); }
+.dash-metrics{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--paper-line); border:1px solid var(--paper-line); margin-bottom:36px; }
+@media (max-width:800px){ .dash-metrics{ grid-template-columns:1fr 1fr; } }
+.metric{ background:var(--cream); padding:22px; }
+.metric .k{ font-family:var(--mono); font-size:11px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px; }
+.metric .v{ font-family:var(--display); font-size:36px; font-weight:600; color:var(--forest); }
+.chart-bars{ display:flex; align-items:flex-end; gap:8px; height:120px; }
+.chart-bars .bar{ flex:1; background:var(--forest); }
+
+.roles-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:1px; background:var(--paper-line); border:1px solid var(--paper-line); }
+@media (max-width:900px){ .roles-grid{ grid-template-columns:repeat(2,1fr); } }
+.role-card{ background:var(--cream); padding:22px; transition:background .3s; }
+.role-card:hover{ background:var(--cream-deep); }
+.role-card .name{ font-family:var(--display); font-weight:600; font-size:15px; margin-bottom:12px; }
+.role-dots{ display:flex; gap:4px; flex-wrap:wrap; }
+.role-dots span{ width:7px; height:7px; background:var(--paper-line); }
+.role-dots span.on{ background:var(--amber); }
+
+.security-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:rgba(244,239,225,0.14); border:1px solid rgba(244,239,225,0.14); }
+@media (max-width:800px){ .security-grid{ grid-template-columns:1fr 1fr; } }
+@media (max-width:520px){ .security-grid{ grid-template-columns:1fr; } }
+.security-item{ background:var(--forest-deep); padding:30px 26px; }
+.security-item .t{ font-family:var(--display); font-weight:600; font-size:15.5px; margin-bottom:8px; color:var(--on-dark); }
+.security-item p{ font-size:13.5px; }
+.security-note{ margin-top:40px; text-align:center; font-family:var(--display); font-size:22px; font-weight:600; color:var(--on-dark); max-width:640px; margin-left:auto; margin-right:auto; }
+
+.tenant-grid{ display:grid; grid-template-columns:1fr auto 1fr; gap:0; align-items:stretch; border:1px solid var(--paper-line); }
+@media (max-width:800px){ .tenant-grid{ grid-template-columns:1fr; } .tenant-divider{ display:none; } }
+.tenant-card{ padding:30px; background:var(--cream-deep); }
+.tenant-card .name{ font-family:var(--display); font-weight:600; font-size:18px; margin-bottom:18px; padding-bottom:16px; border-bottom:1px solid var(--paper-line); }
+.tenant-card ul{ list-style:none; display:flex; flex-direction:column; gap:10px; }
+.tenant-card li{ font-size:13.5px; color:var(--ink-muted); }
+.tenant-divider{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:var(--ink-faint); font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.08em; padding:0 24px; border-left:1px solid var(--paper-line); border-right:1px solid var(--paper-line); }
+
+.benefits-list{ display:flex; flex-direction:column; }
+.benefit-row{ display:grid; grid-template-columns:2fr 3fr; gap:40px; padding:32px 0; border-top:1px solid var(--paper-line); align-items:center; }
+.benefit-row:last-child{ border-bottom:1px solid var(--paper-line); }
+@media (max-width:700px){ .benefit-row{ grid-template-columns:1fr; gap:10px; } }
+.benefit-row h3{ font-size:20px; font-weight:600; }
+.benefit-row p{ margin:0; }
+
+.steps-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--paper-line); border:1px solid var(--paper-line); }
+@media (max-width:900px){ .steps-grid{ grid-template-columns:1fr 1fr; } }
+@media (max-width:560px){ .steps-grid{ grid-template-columns:1fr; } }
+.step-cell{ background:var(--cream); padding:32px 26px; }
+.step-cell .step-num{ font-family:var(--mono); font-size:13px; color:var(--amber); margin-bottom:20px; }
+.step-cell h3{ font-size:20px; margin-bottom:10px; }
+
+.proof-shell{ text-align:center; padding:70px 40px; border:1px solid var(--paper-line); background:var(--cream-deep); }
+.proof-shell h3{ font-size:clamp(22px,3vw,30px); max-width:600px; margin:0 auto; }
+.proof-logos{ display:flex; justify-content:center; gap:36px; margin-top:40px; flex-wrap:wrap; }
+.proof-logos span{ font-family:var(--mono); font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; border:1px dashed var(--paper-line); padding:10px 20px; color:var(--ink-faint); }
+
+.faq-item{ border-top:1px solid var(--paper-line); }
+.faq-item:last-child{ border-bottom:1px solid var(--paper-line); }
+.faq-q{ display:flex; justify-content:space-between; align-items:center; padding:24px 4px; cursor:pointer; }
+.faq-q h4{ font-family:var(--display); font-weight:600; font-size:16px; }
+.faq-icon{ width:18px; height:18px; position:relative; flex-shrink:0; }
+.faq-icon::before, .faq-icon::after{ content:''; position:absolute; background:var(--forest); top:50%; left:50%; transform:translate(-50%,-50%); }
+.faq-icon::before{ width:14px; height:1px; }
+.faq-icon::after{ width:1px; height:14px; transition:transform .3s var(--ease); }
+.faq-item.open .faq-icon::after{ transform:translate(-50%,-50%) rotate(90deg); opacity:0; }
+.faq-a{ max-height:0; overflow:hidden; transition:max-height .4s var(--ease); }
+.faq-a p{ padding:0 4px 24px; font-size:14.5px; max-width:640px; }
+.faq-item.open .faq-a{ max-height:200px; }
+
+/* ===== ONBOARD FORM ===== */
+.onboard-shell{ display:grid; grid-template-columns:0.8fr 1.2fr; gap:0; border:1px solid rgba(244,239,225,0.16); }
+@media (max-width:900px){ .onboard-shell{ grid-template-columns:1fr; } }
+.onboard-info{ background:var(--forest-deep); padding:52px 44px; }
+.onboard-info h2{ font-size:clamp(28px,3.6vw,38px); margin-bottom:18px; }
+.onboard-info p{ margin-bottom:28px; }
+.onboard-info .info-row{ display:flex; gap:12px; padding:14px 0; border-top:1px solid rgba(244,239,225,0.1); font-size:13.5px; color:var(--on-dark-muted); }
+.onboard-info .info-row:first-of-type{ border-top:none; }
+.onboard-info .info-row .k{ font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--amber-soft); min-width:110px; }
+.onboard-form{ background:var(--cream); padding:52px 44px; }
+.form-row{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
+@media (max-width:560px){ .form-row{ grid-template-columns:1fr; } }
+.form-row.single{ grid-template-columns:1fr; }
+.field label{ display:block; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-faint); margin-bottom:8px; }
+.field input, .field textarea{
+  width:100%; background:var(--cream-deep); border:1px solid var(--paper-line);
+  padding:13px 14px; font-family:var(--body); font-size:14.5px; color:var(--ink);
+  transition:border-color .25s, background .25s;
+}
+.field input:focus, .field textarea:focus{ outline:none; border-color:var(--forest); background:var(--cream); }
+.field textarea{ resize:vertical; min-height:110px; }
+.form-note{ font-size:12.5px; color:var(--ink-faint); margin-top:14px; }
+.form-submit{ margin-top:6px; width:100%; justify-content:center; }
+.field-error{ font-size:12px; color:#B4472A; margin-top:6px; display:none; }
+.field.has-error input, .field.has-error textarea{ border-color:#B4472A; }
+.field.has-error .field-error{ display:block; }
+
+.final-cta{ position:relative; text-align:center; padding:60px 0 0; }
+.final-cta h2{ font-size:clamp(30px,4.8vw,52px); max-width:760px; margin:0 auto; }
+.final-cta .sub{ font-size:18px; margin:18px auto 0; max-width:460px; }
+
+footer{ border-top:1px solid var(--paper-line); padding:80px 0 40px; background:var(--cream-deep); }
+.footer-grid{ display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr 1fr; gap:40px; margin-bottom:60px; }
+@media (max-width:900px){ .footer-grid{ grid-template-columns:1fr 1fr; } }
+@media (max-width:520px){ .footer-grid{ grid-template-columns:1fr; } }
+.footer-brand p{ margin-top:14px; max-width:260px; font-size:14px; }
+.footer-col h5{ font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-faint); margin-bottom:16px; }
+.footer-col ul{ list-style:none; display:flex; flex-direction:column; gap:11px; }
+.footer-col a{ font-size:14px; color:var(--ink-muted); transition:color .25s; }
+.footer-col a:hover{ color:var(--forest); }
+.footer-bottom{ display:flex; justify-content:space-between; align-items:center; padding-top:32px; border-top:1px solid var(--paper-line); font-size:13px; color:var(--ink-faint); flex-wrap:wrap; gap:12px; }
+
+.reveal{ opacity:0; transform:translateY(28px); }
+.reveal.scale{ transform:scale(0.96); }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
+}
+</style>
+</head>
+<body>
+
+<header id="header">
+  <div class="wrap nav-inner">
+    <a href="#top" class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="4" stroke="#1F4B3F" stroke-width="1.6"/><path d="M12 7v10M7 12h10" stroke="#1F4B3F" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Meridian
+    </a>
+    <nav class="nav-links">
+      <a href="#platform">Platform</a>
+      <a href="#hospitals">For Hospitals</a>
+      <a href="#how">How It Works</a>
+      <a href="#features">Features</a>
+      <a href="#security">Security</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="#" class="nav-login">Login</a>
+      <a href="#onboard" class="btn btn-ghost">Onboard Hospital</a>
+      <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#platform">Platform</a>
+  <a href="#hospitals">For Hospitals</a>
+  <a href="#how">How It Works</a>
+  <a href="#features">Features</a>
+  <a href="#security">Security</a>
+  <a href="#faq">FAQ</a>
+  <a href="#onboard" class="btn btn-primary">Onboard Your Hospital</a>
+</div>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-shell">
+        <div class="hero-copy">
+          <div class="eyebrow">THE DIGITAL LAYER FOR MODERN HOSPITALS</div>
+          <h1>Your hospital, <em>connected</em> to every appointment.</h1>
+          <p class="hero-sub">One platform for appointments, doctor availability, digital tokens, payments, cancellations and refunds — built to simplify operations for your team and booking for your patients.</p>
+          <div class="hero-ctas">
+            <a href="#onboard" class="btn btn-primary">Onboard Your Hospital <span class="btn-arrow">→</span></a>
+            <a href="#how" class="btn btn-ghost">See How It Works</a>
+          </div>
+          <div class="hero-meta">
+            <div><div class="n">01</div><div class="l">Platform</div></div>
+            <div><div class="n">∞</div><div class="l">Hospitals, isolated</div></div>
+            <div><div class="n">24/7</div><div class="l">Token verification</div></div>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal scale" data-reveal>
+          <div class="hero-panel on-dark" id="heroDash">
+            <span class="demo-tag">Example interface</span>
+            <div class="dash-top" style="margin-top:16px;">
+              <div class="dash-title">Hospital Operations</div>
+              <div class="dash-dots"><span></span><span></span><span></span></div>
+            </div>
+            <div class="dash-grid">
+              <div class="dash-card">
+                <div class="k">Today's Appointments</div>
+                <div class="v" data-count="84">0</div>
+                <div class="dash-mini">
+                  <div class="dash-row"><div class="doc"><span class="avatar"></span>Dr. Sharma · 10:30</div><div class="status">Confirmed</div></div>
+                  <div class="dash-row"><div class="doc"><span class="avatar"></span>Dr. Khan · 11:00</div><div class="status">Confirmed</div></div>
+                  <div class="dash-row"><div class="doc"><span class="avatar"></span>Dr. Patel · 11:30</div><div class="status pending">In progress</div></div>
+                </div>
+              </div>
+              <div class="dash-card">
+                <div class="k">Revenue Today</div>
+                <div class="v" style="font-size:22px;">₹84,250</div>
+                <div class="dash-mini">
+                  <div class="dash-row"><div class="doc">Pending refunds</div><div class="status pending">3</div></div>
+                  <div class="dash-row"><div class="doc">Token checks</div><div class="status">61</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-strip"><span><span class="amber-dot"></span>Live token verification</span><span>Meridian OS</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section id="hospitals">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">THE CURRENT STATE</div>
+        <h2>Healthcare operations shouldn't feel this fragmented.</h2>
+        <p>Most hospitals run appointments through a patchwork of phone calls, spreadsheets and word of mouth. It works, until it doesn't.</p>
+      </div>
+      <div class="problem-grid">
+        <div class="problem-cell reveal" data-reveal><div class="problem-num">01</div><h3>Manual appointment management</h3><p>Patients call repeatedly just to find an open slot, and staff repeat the same answers all day.</p></div>
+        <div class="problem-cell reveal" data-reveal><div class="problem-num">02</div><h3>Unclear doctor availability</h3><p>Schedules change constantly, and someone has to manually keep every channel updated.</p></div>
+        <div class="problem-cell reveal" data-reveal><div class="problem-num">03</div><h3>Payment confusion</h3><p>Payments, confirmations and refunds get tracked across registers, receipts and memory.</p></div>
+        <div class="problem-cell reveal" data-reveal><div class="problem-num">04</div><h3>Token chaos</h3><p>Patients arrive without a clear, verifiable record of their appointment or payment status.</p></div>
+        <div class="problem-cell reveal" data-reveal><div class="problem-num">05</div><h3>Administrative overload</h3><p>Staff spend hours on repetitive coordination instead of the work that actually needs them.</p></div>
+        <div class="problem-cell reveal" data-reveal><div class="problem-num">06</div><h3>Fragmented records</h3><p>Appointment history lives in a dozen places instead of one system of record.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRANSITION -->
+  <section class="transition on-dark">
+    <div class="wrap">
+      <h2 class="reveal" data-reveal>One platform.<br><em>One operational layer.</em></h2>
+    </div>
+  </section>
+
+  <!-- PLATFORM OVERVIEW -->
+  <section id="platform">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">PLATFORM OVERVIEW</div>
+        <h2>Everything your hospital needs to manage the appointment journey.</h2>
+      </div>
+      <div class="modules-shell">
+        <div class="module-list" id="moduleList"></div>
+        <div class="module-visual"><div class="module-visual-inner" id="moduleVisual"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPOINTMENTS -->
+  <section id="features">
+    <div class="wrap">
+      <div class="feature">
+        <div class="feature-copy reveal" data-reveal>
+          <div class="eyebrow">APPOINTMENT MANAGEMENT</div>
+          <h2>Make every slot count.</h2>
+          <p>Configure availability once. The platform handles the rest — duration, holidays, doctor leave, and double-booking prevention.</p>
+          <ul class="feature-list">
+            <li>Create appointment schedules per doctor</li>
+            <li>Configure availability and appointment duration</li>
+            <li>Set holidays and manage doctor leave</li>
+            <li>Prevent double booking automatically</li>
+            <li>Track appointment status in real time</li>
+          </ul>
+        </div>
+        <div class="reveal" data-reveal>
+          <div class="slots-card" id="slotsCard">
+            <div class="slot-row"><span>09:00</span><span class="slot-tag avail">Available</span></div>
+            <div class="slot-row"><span>09:30</span><span class="slot-tag booked">Booked</span></div>
+            <div class="slot-row"><span>10:00</span><span class="slot-tag avail">Available</span></div>
+            <div class="slot-row"><span>10:30</span><span class="slot-tag booked">Booked</span></div>
+            <div class="slot-row"><span>11:00</span><span class="slot-tag avail">Available</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOCTOR MANAGEMENT -->
+  <section>
+    <div class="wrap">
+      <div class="feature reverse">
+        <div class="feature-copy reveal" data-reveal>
+          <div class="eyebrow">DOCTOR MANAGEMENT</div>
+          <h2>Your doctors. Your schedules. One control center.</h2>
+          <p>Every doctor profile carries their specialty, live availability, and consultation fee — visible to staff the moment it changes.</p>
+          <ul class="feature-list">
+            <li>Doctor profiles with specialty and fees</li>
+            <li>Live schedule and availability management</li>
+            <li>Appointment counts per doctor</li>
+            <li>Consultation and token fee configuration</li>
+          </ul>
+        </div>
+        <div class="reveal" data-reveal>
+          <div class="doctor-card">
+            <div class="doctor-head"><div class="doctor-avatar"></div><div><div class="name">Dr. Anika Sharma</div><div class="spec">Cardiology</div></div></div>
+            <div class="doctor-stats">
+              <div><div class="k">Today</div><div class="v">14 slots</div></div>
+              <div><div class="k">Booked</div><div class="v">9</div></div>
+              <div><div class="k">Consult Fee</div><div class="v">₹800</div></div>
+              <div><div class="k">Status</div><div class="v" style="color:var(--forest); font-size:15px;">Available</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAYMENTS -->
+  <section>
+    <div class="wrap">
+      <div class="feature">
+        <div class="feature-copy reveal" data-reveal>
+          <div class="eyebrow">PAYMENTS</div>
+          <h2>From booking to payment, without the confusion.</h2>
+          <p>Every transaction is verified, tracked, and tied to an appointment — so nothing gets reconciled by hand at the end of the day.</p>
+          <ul class="feature-list">
+            <li>Online appointment and token payments</li>
+            <li>Automatic payment verification</li>
+            <li>Full transaction and status tracking</li>
+            <li>Structured refund workflows</li>
+            <li>Complete audit trails</li>
+          </ul>
+        </div>
+        <div class="reveal" data-reveal>
+          <div class="flow" id="paymentFlow">
+            <div class="flow-step"><div class="flow-dot">1</div><div class="label">Patient books</div></div>
+            <div class="flow-line"></div>
+            <div class="flow-step"><div class="flow-dot">2</div><div class="label">Payment</div></div>
+            <div class="flow-line"></div>
+            <div class="flow-step"><div class="flow-dot">3</div><div class="label">Verification</div></div>
+            <div class="flow-line"></div>
+            <div class="flow-step"><div class="flow-dot">4</div><div class="label">Appointment confirmed</div></div>
+            <div class="flow-line"></div>
+            <div class="flow-step"><div class="flow-dot">5</div><div class="label">Token generated</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOKEN -->
+  <section class="on-dark">
+    <div class="wrap">
+      <div class="section-head center">
+        <div class="eyebrow">DIGITAL TOKEN SYSTEM</div>
+        <h2>A token patients can trust.</h2>
+        <p>Every successful booking generates a unique digital appointment reference. Hospital staff can verify it instantly at the front desk.</p>
+      </div>
+      <div class="token-stage reveal scale" data-reveal>
+        <div class="token-card">
+          <span class="demo-tag" style="border-color:rgba(244,239,225,0.25); color:var(--on-dark-muted); margin-bottom:14px;">Example token</span>
+          <div class="token-eyebrow" style="margin-top:14px;">Appointment Token</div>
+          <div class="token-id">HSP-2026-01842</div>
+          <div class="token-verified"><span class="pulse"></span> Payment Verified</div>
+          <div class="token-detail"><span class="k">Doctor</span><span class="v">Dr. Sharma</span></div>
+          <div class="token-detail"><span class="k">Time</span><span class="v">10:30 AM</span></div>
+          <div class="token-detail"><span class="k">Date</span><span class="v">20 Aug 2026</span></div>
+          <div class="token-barcode" id="barcode"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REFUNDS -->
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">CANCELLATIONS &amp; REFUNDS</div>
+        <h2>When plans change, your workflow shouldn't break.</h2>
+        <p>Hospitals configure their own cancellation and refund policies — the platform handles the process consistently, every time.</p>
+      </div>
+      <div class="refund-flow reveal" data-reveal>
+        <div class="refund-step"><div class="n">01</div><div class="t">Appointment</div></div>
+        <div class="refund-step"><div class="n">02</div><div class="t">Cancellation request</div></div>
+        <div class="refund-step"><div class="n">03</div><div class="t">Eligibility check</div></div>
+        <div class="refund-step"><div class="n">04</div><div class="t">Refund processing</div></div>
+        <div class="refund-step"><div class="n">05</div><div class="t">Refund completed</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD SHOWCASE -->
+  <section>
+    <div class="wrap">
+      <div class="section-head center">
+        <div class="eyebrow">HOSPITAL DASHBOARD</div>
+        <h2>A clearer view of your entire operation.</h2>
+      </div>
+      <div class="dash-showcase reveal" data-reveal>
+        <span class="demo-tag" style="margin-bottom:24px;">Example dashboard data</span>
+        <div class="dash-metrics" style="margin-top:20px;">
+          <div class="metric"><div class="k">Today's Appointments</div><div class="v" data-count="84">0</div></div>
+          <div class="metric"><div class="k">Completed</div><div class="v" data-count="61">0</div></div>
+          <div class="metric"><div class="k">Upcoming</div><div class="v" data-count="23">0</div></div>
+          <div class="metric"><div class="k">Refunds</div><div class="v" data-count="3">0</div></div>
+        </div>
+        <div class="chart-bars" id="chartBars"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAFF / ROLES -->
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">HOSPITAL STAFF</div>
+        <h2>Give every team the tools they actually need.</h2>
+        <p>Each team member sees only the tools and information required for their role.</p>
+      </div>
+      <div class="roles-grid">
+        <div class="role-card reveal" data-reveal><div class="name">Hospital Admin</div><div class="role-dots"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></div></div>
+        <div class="role-card reveal" data-reveal><div class="name">Reception</div><div class="role-dots"><span class="on"></span><span class="on"></span><span></span><span></span><span></span></div></div>
+        <div class="role-card reveal" data-reveal><div class="name">Doctor</div><div class="role-dots"><span class="on"></span><span></span><span class="on"></span><span></span><span></span></div></div>
+        <div class="role-card reveal" data-reveal><div class="name">Finance</div><div class="role-dots"><span></span><span class="on"></span><span></span><span class="on"></span><span></span></div></div>
+        <div class="role-card reveal" data-reveal><div class="name">Authorized Staff</div><div class="role-dots"><span class="on"></span><span></span><span></span><span></span><span class="on"></span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECURITY -->
+  <section id="security" class="on-dark">
+    <div class="wrap">
+      <div class="section-head center">
+        <div class="eyebrow">SECURITY</div>
+        <h2>Built with security at the foundation.</h2>
+      </div>
+      <div class="security-grid">
+        <div class="security-item"><div class="t">Secure authentication</div><p>Access is verified at every session, not assumed after login.</p></div>
+        <div class="security-item"><div class="t">Role-based permissions</div><p>Every action is scoped to what a role is actually authorized to do.</p></div>
+        <div class="security-item"><div class="t">Hospital data isolation</div><p>Each hospital's data is kept separate from every other organization on the platform.</p></div>
+        <div class="security-item"><div class="t">Server-side authorization</div><p>Permission checks happen on the server, not just in the interface.</p></div>
+        <div class="security-item"><div class="t">Secure payment verification</div><p>Payment status is confirmed through verified channels before confirmation.</p></div>
+        <div class="security-item"><div class="t">Audit logs</div><p>Key actions are recorded, so there's a clear trail of what happened and when.</p></div>
+        <div class="security-item"><div class="t">Rate limiting</div><p>Automated abuse and unusual traffic patterns are throttled.</p></div>
+        <div class="security-item"><div class="t">Encryption in transit</div><p>Data moving between your team and the platform is encrypted.</p></div>
+        <div class="security-item"><div class="t">Secure sessions</div><p>Sessions are managed to reduce the risk of unauthorized access.</p></div>
+      </div>
+      <div class="security-note reveal" data-reveal>Security isn't a feature we added later. It's part of the architecture.</div>
+    </div>
+  </section>
+
+  <!-- MULTI TENANT -->
+  <section>
+    <div class="wrap">
+      <div class="section-head center">
+        <div class="eyebrow">MULTI-HOSPITAL ARCHITECTURE</div>
+        <h2>Your hospital stays your hospital.</h2>
+        <p>Hospitals operate in isolated environments. Authorized staff only ever access their own organization's data.</p>
+      </div>
+      <div class="tenant-grid">
+        <div class="tenant-card reveal" data-reveal><div class="name">Hospital A</div><ul><li>Doctors</li><li>Appointments</li><li>Payments</li><li>Staff</li></ul></div>
+        <div class="tenant-divider"><span>Isolated</span></div>
+        <div class="tenant-card reveal" data-reveal><div class="name">Hospital B</div><ul><li>Doctors</li><li>Appointments</li><li>Payments</li><li>Staff</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENEFITS -->
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">WHY HOSPITALS JOIN</div>
+        <h2>Your patients are already digital. Your operations should be too.</h2>
+      </div>
+      <div class="benefits-list">
+        <div class="benefit-row reveal" data-reveal><h3>Less coordination. More visibility.</h3><p>Reduce manual appointment coordination and see your entire operation in one place.</p></div>
+        <div class="benefit-row reveal" data-reveal><h3>Know who's available before the phone rings.</h3><p>Doctor availability updates in real time, everywhere it's shown.</p></div>
+        <div class="benefit-row reveal" data-reveal><h3>Payments that reconcile themselves.</h3><p>Simplify payment tracking and digitize token verification at the front desk.</p></div>
+        <div class="benefit-row reveal" data-reveal><h3>Appointments without the back-and-forth.</h3><p>Centralize appointment operations and improve the patient booking experience.</p></div>
+        <div class="benefit-row reveal" data-reveal><h3>Built for the people running the hospital.</h3><p>Reduce administrative friction and give your team real operational visibility.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONBOARDING STEPS -->
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">ONBOARDING</div>
+        <h2>Getting started takes four steps.</h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step-cell reveal" data-reveal><div class="step-num">01</div><h3>Register</h3><p>Create your hospital account and tell us a bit about your organization.</p></div>
+        <div class="step-cell reveal" data-reveal><div class="step-num">02</div><h3>Verify</h3><p>Complete required hospital verification so your account is ready to operate securely.</p></div>
+        <div class="step-cell reveal" data-reveal><div class="step-num">03</div><h3>Configure</h3><p>Add doctors, schedules, consultation fees and your cancellation policy.</p></div>
+        <div class="step-cell reveal" data-reveal><div class="step-num">04</div><h3>Go live</h3><p>Start accepting digital appointments across your hospital.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIAL PROOF -->
+  <section>
+    <div class="wrap">
+      <div class="proof-shell reveal" data-reveal>
+        <h3>Built for hospitals ready for the next generation of appointment management.</h3>
+        <div class="proof-logos"><span>Hospital Partner</span><span>Hospital Partner</span><span>Hospital Partner</span><span>Hospital Partner</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">FAQ</div>
+        <h2>Questions hospitals ask us.</h2>
+      </div>
+      <div id="faqList">
+        <div class="faq-item"><div class="faq-q"><h4>What does the platform do?</h4><div class="faq-icon"></div></div><div class="faq-a"><p>Meridian gives hospitals a single system to manage appointments, doctor availability, digital tokens, payments, cancellations and refunds.</p></div></div>
+        <div class="faq-item"><div class="faq-q"><h4>How does hospital onboarding work?</h4><div class="faq-icon"></div></div><div class="faq-a"><p>Your hospital registers, completes verification, configures doctors and policies, then goes live in four steps.</p></div></div>
+        <div class="faq-item"><div class="faq-q"><h4>Can we manage multiple doctors?</h4><div class="faq-icon"></div></div><div class="faq-a"><p>Yes. Each doctor has their own profile, schedule, availability and fee configuration.</p></div></div>
+        <div class="faq-item"><div class="faq-q"><h4>Can hospitals configure appointment schedules?</h4><div class="faq-icon"></div></div><div class="faq-a"><p>Yes. You control appointment duration, holidays, doctor leave and slot availability.</p></div></div>
+        <div class="faq-item"><div class="faq-q"><h4>How are payments verified?</h4><div class="faq-icon"></div></div><div class="faq-a"><p>Payments are confirmed through verified channels before an appointment is marked confirmed.</p></div></div>
+        <div class="faq-item"><div class="faq-q"><h4>How does the token system work?</h4><div class="faq-icon"></div></div><div class="faq-a"><p>Every successful booking generates a unique digital token that staff can verify instantly.</p></div></div>
+        <div class="faq-item"><div class="faq-q"><h4>Can hospitals manage refunds?</h4><div class="faq-icon"></div></div><div class="faq-a"><p>Yes. Hospitals configure their own cancellation and refund policy, and the platform processes refunds against it.</p></div></div>
+        <div class="faq-item"><div class="faq-q"><h4>Can different staff members have different permissions?</h4><div class="faq-icon"></div></div><div class="faq-a"><p>Yes. Access is role-based, so each team member only sees what their role requires.</p></div></div>
+        <div class="faq-item"><div class="faq-q"><h4>How is hospital data isolated?</h4><div class="faq-icon"></div></div><div class="faq-a"><p>Each hospital operates in its own isolated environment, separate from every other organization on the platform.</p></div></div>
+        <div class="faq-item"><div class="faq-q"><h4>Can we customize our cancellation policy?</h4><div class="faq-icon"></div></div><div class="faq-a"><p>Yes, your hospital sets the policy and the platform applies it consistently.</p></div></div>
+        <div class="faq-item"><div class="faq-q"><h4>Does the platform provide medical services?</h4><div class="faq-icon"></div></div><div class="faq-a"><p>No. Meridian is operational infrastructure for appointments and administration — it does not provide medical care or advice.</p></div></div>
+        <div class="faq-item"><div class="faq-q"><h4>What happens if the platform experiences downtime?</h4><div class="faq-icon"></div></div><div class="faq-a"><p>We work to keep the platform reliably available and will communicate promptly about any service disruption.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONBOARD FORM -->
+  <section class="on-dark" id="onboard">
+    <div class="wrap">
+      <div class="onboard-shell">
+        <div class="onboard-info">
+          <div class="eyebrow">READY WHEN YOU ARE</div>
+          <h2 style="margin-top:16px;">Your hospital is already doing the work.</h2>
+          <p>We make the infrastructure simpler. Tell us about your hospital and our team will reach out to get you onboarded.</p>
+          <div class="info-row"><span class="k">Sends to</span><span>acadseraj@gmail.com</span></div>
+          <div class="info-row"><span class="k">Response time</span><span>Within 1–2 business days</span></div>
+          <div class="info-row"><span class="k">Alternative</span><span>Prefer a call? Use "Talk to Our Team" once submitted.</span></div>
+        </div>
+        <form class="onboard-form" id="onboardForm" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="hospitalName">Hospital name</label>
+              <input type="text" id="hospitalName" name="hospitalName" placeholder="e.g. Sunrise General Hospital" required>
+              <div class="field-error">Please enter your hospital's name.</div>
+            </div>
+            <div class="field">
+              <label for="city">City</label>
+              <input type="text" id="city" name="city" placeholder="e.g. Guwahati" required>
+              <div class="field-error">Please enter a city.</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="state">State</label>
+              <input type="text" id="state" name="state" placeholder="e.g. Assam" required>
+              <div class="field-error">Please enter a state.</div>
+            </div>
+            <div class="field">
+              <label for="country">Country</label>
+              <input type="text" id="country" name="country" placeholder="e.g. India" required>
+              <div class="field-error">Please enter a country.</div>
+            </div>
+          </div>
+          <div class="form-row single">
+            <div class="field">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" placeholder="Tell us about your hospital — number of doctors, current process, what you're hoping to solve."></textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-amber form-submit">Onboard Your Hospital <span class="btn-arrow">→</span></button>
+          <p class="form-note">Submitting opens a pre-filled email to our onboarding team in Gmail — you can review and send it from there.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="final-cta">
+    <div class="wrap">
+      <div class="eyebrow" style="justify-content:center;">TALK TO US DIRECTLY</div>
+      <h2 style="margin-top:16px;">Prefer to talk it through first?</h2>
+      <p class="sub">Reach our team directly and we'll walk you through onboarding.</p>
+      <div class="hero-ctas" style="justify-content:center; margin-top:32px;">
+        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=acadseraj@gmail.com&su=Talk%20to%20the%20Meridian%20team" target="_blank" rel="noopener" class="btn btn-primary">Talk to Our Team <span class="btn-arrow">→</span></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#top" class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="4" stroke="#1F4B3F" stroke-width="1.6"/><path d="M12 7v10M7 12h10" stroke="#1F4B3F" stroke-width="1.6" stroke-linecap="round"/></svg>
+          Meridian
+        </a>
+        <p>The digital operational layer for hospital appointments, doctors, payments and tokens.</p>
+      </div>
+      <div class="footer-col"><h5>Platform</h5><ul><li><a href="#hospitals">For Hospitals</a></li><li><a href="#features">Features</a></li><li><a href="#how">How It Works</a></li><li><a href="#security">Security</a></li></ul></div>
+      <div class="footer-col"><h5>Company</h5><ul><li><a href="#">About</a></li><li><a href="#">Contact</a></li><li><a href="#">Careers</a></li></ul></div>
+      <div class="footer-col"><h5>Legal</h5><ul><li><a href="#">Terms &amp; Conditions</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Cancellation &amp; Refund Policy</a></li></ul></div>
+      <div class="footer-col"><h5>Access</h5><ul><li><a href="#">Hospital Login</a></li><li><a href="#">Hospital Registration</a></li><li><a href="#">Patient Login</a></li><li><a href="#">Patient Registration</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Meridian. All rights reserved.</span>
+      <span>Meridian is operational infrastructure. It does not provide medical services.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const header = document.getElementById('header');
+window.addEventListener('scroll', () => { header.classList.toggle('scrolled', window.scrollY > 40); }, { passive:true });
+
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => mobileMenu.classList.toggle('open'));
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+if(!reduceMotion){
+  gsap.from('.hero-copy > *', { opacity:0, y:20, duration:0.9, stagger:0.12, ease:'power3.out', delay:0.2 });
+  gsap.from('.hero-visual', { opacity:0, y:30, scale:0.97, duration:1.1, ease:'power3.out', delay:0.4 });
+} else {
+  gsap.set('.hero-copy > *, .hero-visual', { opacity:1, y:0, scale:1 });
+}
+
+document.querySelectorAll('[data-reveal]').forEach(el => {
+  if(reduceMotion){ el.style.opacity = 1; el.style.transform = 'none'; return; }
+  gsap.fromTo(el, { opacity:0, y:32, scale: el.classList.contains('scale') ? 0.96 : 1 }, {
+    opacity:1, y:0, scale:1, duration:1, ease:'power3.out',
+    scrollTrigger:{ trigger:el, start:'top 85%' }
+  });
+});
+
+if(!reduceMotion){
+  gsap.utils.toArray('.role-card').forEach((el,i)=>{
+    gsap.from(el, { opacity:0, y:20, duration:0.6, delay:i*0.05, ease:'power2.out', scrollTrigger:{ trigger:el, start:'top 90%' } });
+  });
+}
+
+document.querySelectorAll('[data-count]').forEach(el => {
+  const target = parseInt(el.getAttribute('data-count'), 10);
+  const obj = { val: 0 };
+  ScrollTrigger.create({
+    trigger: el, start: 'top 85%', once: true,
+    onEnter: () => { gsap.to(obj, { val: target, duration: reduceMotion?0.01:1.4, ease:'power2.out', onUpdate: () => { el.textContent = Math.round(obj.val); } }); }
+  });
+});
+
+const chartBars = document.getElementById('chartBars');
+[40,65,50,80,55,90,70,60,85,45,75,95].forEach(v => {
+  const bar = document.createElement('div');
+  bar.className = 'bar'; bar.style.height = '4px'; bar.dataset.h = v;
+  chartBars.appendChild(bar);
+});
+ScrollTrigger.create({
+  trigger: chartBars, start:'top 85%', once:true,
+  onEnter: () => { document.querySelectorAll('#chartBars .bar').forEach((bar,i) => { gsap.to(bar, { height: bar.dataset.h + '%', duration: reduceMotion?0.01:0.8, delay: reduceMotion?0:i*0.04, ease:'power2.out' }); }); }
+});
+
+const barcode = document.getElementById('barcode');
+for(let i=0;i<40;i++){ const bar = document.createElement('span'); bar.style.height = (30 + Math.random()*70) + '%'; barcode.appendChild(bar); }
+
+if(!reduceMotion){
+  gsap.utils.toArray('#paymentFlow .flow-step').forEach((step,i) => {
+    ScrollTrigger.create({ trigger:'#paymentFlow', start:'top 70%', once:true, onEnter: () => { setTimeout(()=> step.classList.add('active'), i*280); } });
+  });
+} else { document.querySelectorAll('#paymentFlow .flow-step').forEach(s => s.classList.add('active')); }
+
+ScrollTrigger.create({
+  trigger:'#slotsCard', start:'top 75%', once:true,
+  onEnter: () => { if(reduceMotion) return; gsap.from('#slotsCard .slot-row', { opacity:0, x:-16, duration:0.5, stagger:0.08, ease:'power2.out' }); }
+});
+
+const modules = [
+  { name:'Appointments', desc:'Create schedules, manage availability and prevent double booking across every doctor.' },
+  { name:'Doctors', desc:'Doctor profiles with specialty, live availability and consultation fees.' },
+  { name:'Schedules', desc:'Configure holidays, leave and appointment duration hospital-wide.' },
+  { name:'Payments', desc:'Verified online payments tied directly to each appointment.' },
+  { name:'Tokens', desc:'A unique, verifiable digital token generated for every confirmed booking.' },
+  { name:'Refunds', desc:'Configurable cancellation policy with a consistent refund workflow.' },
+  { name:'Patients', desc:'A clear booking experience patients can trust and return to.' },
+  { name:'Analytics', desc:'Appointment trends, doctor utilization and revenue in one view.' },
+  { name:'Staff', desc:'Role-based access so every team member sees only what they need.' },
+];
+const moduleList = document.getElementById('moduleList');
+const moduleVisual = document.getElementById('moduleVisual');
+function renderVisual(m, idx){ moduleVisual.innerHTML = `<div class="big">${String(idx+1).padStart(2,'0')}</div><div style="max-width:260px;">${m.desc}</div>`; }
+modules.forEach((m, idx) => {
+  const item = document.createElement('div');
+  item.className = 'module-item' + (idx===0 ? ' active' : '');
+  item.innerHTML = `<span class="name">${m.name}</span><span class="num">0${idx+1}</span>`;
+  item.addEventListener('mouseenter', () => { moduleList.querySelectorAll('.module-item').forEach(i => i.classList.remove('active')); item.classList.add('active'); renderVisual(m, idx); });
+  item.addEventListener('click', () => { moduleList.querySelectorAll('.module-item').forEach(i => i.classList.remove('active')); item.classList.add('active'); renderVisual(m, idx); });
+  moduleList.appendChild(item);
+});
+renderVisual(modules[0], 0);
+
+document.querySelectorAll('.faq-item').forEach(item => {
+  item.querySelector('.faq-q').addEventListener('click', () => {
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if(!wasOpen) item.classList.add('open');
+  });
+});
+
+if(!reduceMotion){
+  gsap.to('#heroDash', { y: -12, duration:3, ease:'sine.inOut', yoyo:true, repeat:-1 });
+}
+
+/* Onboard form -> Gmail compose */
+const onboardForm = document.getElementById('onboardForm');
+onboardForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const fields = ['hospitalName','city','state','country'];
+  let valid = true;
+  fields.forEach(id => {
+    const field = document.getElementById(id);
+    const wrap = field.closest('.field');
+    if(!field.value.trim()){ wrap.classList.add('has-error'); valid = false; }
+    else { wrap.classList.remove('has-error'); }
+  });
+  if(!valid) return;
+
+  const hospitalName = document.getElementById('hospitalName').value.trim();
+  const city = document.getElementById('city').value.trim();
+  const state = document.getElementById('state').value.trim();
+  const country = document.getElementById('country').value.trim();
+  const message = document.getElementById('message').value.trim();
+
+  const subject = `Hospital Onboarding Request — ${hospitalName}`;
+  const body =
+`Hospital name: ${hospitalName}
+City: ${city}
+State: ${state}
+Country: ${country}
+
+Message:
+${message || '(no additional message)'}`;
+
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=acadseraj@gmail.com&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.open(gmailUrl, '_blank', 'noopener');
+});
+</script>
+
+</body>
+</html>
